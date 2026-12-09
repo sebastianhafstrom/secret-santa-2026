@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Julklappslotteriet 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #14251d;
+    --bg-2: #1b3127;
+    --card: #f7f1e3;
+    --ink: #1f2a24;
+    --muted: #6b6a5e;
+    --red: #b3322b;
+    --red-dark: #8e231e;
+    --gold: #c9a24a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Inter", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, var(--bg-2), transparent 70%),
+      var(--bg);
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow-x: hidden;
+  }
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .snow i {
+    position: absolute; top: -10px; width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(255,255,255,.7);
+    animation: fall linear infinite;
+  }
+  @keyframes fall { to { transform: translateY(110vh) translateX(var(--drift)); } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+
+  .card {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 420px;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 40px 32px 32px;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,.5);
+    text-align: center;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 8px;
+    border: 1px solid rgba(201,162,74,.5); border-radius: 12px; pointer-events: none;
+  }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--red); font-weight: 500; margin: 0 0 12px;
+  }
+  h1 {
+    font-family: "Fraunces", Georgia, serif; font-weight: 600;
+    font-size: 34px; line-height: 1.1; margin: 0 0 12px;
+  }
+  p { line-height: 1.55; margin: 0 0 16px; color: var(--muted); }
+  button {
+    font: inherit; font-weight: 500; font-size: 16px;
+    background: var(--red); color: #fff; border: 0; border-radius: 999px;
+    padding: 14px 28px; cursor: pointer; margin-top: 8px;
+    transition: background .15s, transform .15s;
+  }
+  button:hover { background: var(--red-dark); }
+  button:active { transform: scale(.98); }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+  .names { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 12px; }
+  .names li {
+    font-family: "Fraunces", Georgia, serif; font-size: 30px; font-weight: 600;
+    background: #fff; border-radius: 12px; padding: 16px;
+    box-shadow: 0 1px 0 rgba(0,0,0,.06);
+    opacity: 0; transform: translateY(8px);
+    animation: pop .5s ease forwards;
+  }
+  .names li:nth-child(2) { animation-delay: .25s; }
+  @keyframes pop { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .names li { animation: none; opacity: 1; transform: none; } }
+
+  .budget {
+    display: inline-block; margin-top: 4px;
+    border-top: 1px solid rgba(0,0,0,.1); padding-top: 16px; width: 100%;
+    font-size: 15px; color: var(--ink);
+  }
+  .budget strong { color: var(--red); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+
+<main class="card" aria-live="polite">
+  <section id="loading"><p>Laddar…</p></section>
+
+  <section id="intro" class="hidden">
+    <p class="eyebrow">Julklappslotteriet 2026</p>
+    <h1>Hej <span id="intro-name"></span>!</h1>
+    <p>Lotten är dragen. Se till att ingen tittar över axeln innan du öppnar.</p>
+    <button id="reveal">Visa vilka jag ska köpa till</button>
+  </section>
+
+  <section id="result" class="hidden">
+    <p class="eyebrow">Julklappslotteriet 2026</p>
+    <h1>Du köper julklappar till</h1>
+    <ul class="names" id="names"></ul>
+    <p class="budget">Budget: <strong>250 kr</strong> per julklapp</p>
+    <p>Håll det hemligt! 🤫</p>
+  </section>
+
+  <section id="nolink" class="hidden">
+    <p class="eyebrow">Julklappslotteriet 2026</p>
+    <h1>God jul! 🎄</h1>
+    <p>Öppna sidan med din personliga länk för att se vilka du ska köpa julklappar till.</p>
+  </section>
+
+  <section id="badlink" class="hidden">
+    <p class="eyebrow">Julklappslotteriet 2026</p>
+    <h1>Hoppsan</h1>
+    <p>Länken verkar inte stämma. Kontrollera att du kopierat hela länken, eller fråga Sebbe om en ny.</p>
+  </section>
+</main>
+
+<script>
+(function snow() {
+  const box = document.querySelector(".snow");
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement("i");
+    const size = 2 + Math.random() * 4;
+    f.style.left = Math.random() * 100 + "vw";
+    f.style.width = f.style.height = size + "px";
+    f.style.opacity = 0.3 + Math.random() * 0.6;
+    f.style.setProperty("--drift", (Math.random() * 60 - 30) + "px");
+    f.style.animationDuration = 8 + Math.random() * 10 + "s";
+    f.style.animationDelay = -Math.random() * 18 + "s";
+    box.appendChild(f);
+  }
+})();
+
+const show = (id) => {
+  for (const s of document.querySelectorAll("main > section")) s.classList.toggle("hidden", s.id !== id);
+};
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+async function keyFromToken(token) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return crypto.subtle.importKey("raw", hash, "AES-GCM", false, ["decrypt"]);
+}
+
+async function tryDecrypt(key, entry) {
+  try {
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(entry.iv) }, key, unb64(entry.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch {
+    return null;
+  }
+}
+
+async function main() {
+  const token = decodeURIComponent(location.hash.slice(1)).trim();
+  if (!token) return show("nolink");
+  try {
+    const res = await fetch("data.json", { cache: "no-store" });
+    const { entries } = await res.json();
+    const key = await keyFromToken(token);
+    let me = null;
+    for (const e of entries) {
+      me = await tryDecrypt(key, e);
+      if (me) break;
+    }
+    if (!me) return show("badlink");
+
+    document.getElementById("intro-name").textContent = me.name;
+    document.getElementById("reveal").addEventListener("click", () => {
+      const ul = document.getElementById("names");
+      ul.replaceChildren(...me.gives.map((n) => Object.assign(document.createElement("li"), { textContent: n })));
+      show("result");
+    });
+    show("intro");
+  } catch {
+    show("badlink");
+  }
+}
+window.addEventListener("hashchange", () => location.reload());
+main();
+</script>
+</body>
+</html>
