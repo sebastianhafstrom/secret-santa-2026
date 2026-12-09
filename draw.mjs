@@ -12,7 +12,8 @@ import { webcrypto as crypto } from "node:crypto";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 
 const PEOPLE = ["Sebbe", "Maja", "Krisse", "Anders", "Helena"];
-const COUPLES = [["Sebbe", "Maja"], ["Anders", "Krisse"]];
+// Pairs listed here can never be drawn for each other. Couples are allowed, so it is empty.
+const COUPLES = [];
 const GIFTS_EACH = 2;
 const BASE_URL = "https://sebastianhafstrom.github.io/secret-santa-2026/";
 
@@ -128,5 +129,9 @@ async function verify() {
   process.exit(ok ? 0 : 1);
 }
 
-if (process.argv.includes("--verify")) await verify();
-else await generate();
+export { PEOPLE, COUPLES, GIFTS_EACH, forbidden, isValid, draw, encrypt, tryDecrypt };
+
+if (import.meta.main) {
+  if (process.argv.includes("--verify")) await verify();
+  else await generate();
+}
